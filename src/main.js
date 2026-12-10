@@ -166,6 +166,7 @@ function tryRenderer() {
     return true;
   } catch (err) {
     glFailed = true;
+    startBtn.disabled = true;
     canvas.hidden = true;
     glMissing.hidden = false;
     glMissing.textContent = '이 브라우저에서 WebGL을 사용할 수 없습니다. 하드웨어 가속을 켜거나 최신 Chrome/Edge/Firefox에서 다시 시도하세요. (' + (err && err.message ? err.message : '컨텍스트 생성 실패') + ')';
