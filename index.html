@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:," />
+<title>VOID PARCEL</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+  <section class="board-wrap">
+    <h1 class="title">VOID PARCEL</h1>
+    <div class="board-container">
+      <canvas id="board" aria-label="게임 보드"></canvas>
+      <div id="gl-missing" hidden role="alert"></div>
+    </div>
+  </section>
+  <aside id="hud">
+    <div class="stat"><span class="label">진행</span><b id="percent">0%</b><span class="label">/ 75%</span></div>
+    <div id="bar"><div id="bar-fill"></div></div>
+    <div class="stat"><span class="label">스테이지</span><b id="stage">1</b></div>
+    <div class="stat"><span class="label">목숨</span><b id="lives">❤❤❤</b></div>
+    <div class="stat"><span class="label">스코어</span><b id="score">0</b></div>
+    <div class="stat"><span class="label">하이스코어</span><b id="hi">0</b></div>
+    <p id="msg" role="status">시작하려면 START를 누르세요</p>
+    <div class="buttons">
+      <button id="start" type="button">START</button>
+      <button id="pause" type="button" disabled>PAUSE</button>
+      <button id="restart" type="button" disabled>RESTART</button>
+    </div>
+    <div id="dpad" aria-label="방향 조작">
+      <button class="dp" data-dir="up" type="button" aria-label="위">▲</button>
+      <button class="dp" data-dir="left" type="button" aria-label="왼쪽">◀</button>
+      <button class="dp" data-dir="down" type="button" aria-label="아래">▼</button>
+      <button class="dp" data-dir="right" type="button" aria-label="오른쪽">▶</button>
+    </div>
+    <p class="help">이동: 방향키 / WASD — 흔적을 그리고 안전 지대로 돌아와 적 없는 구역을 점령하세요. 일시정지: SPACE</p>
+  </aside>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

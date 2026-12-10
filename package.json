@@ -1,0 +1,9 @@
+{
+  "name": "void-parcel",
+  "version": "1.0.0",
+  "description": "VOID PARCEL — a one-screen WebGL land-claim arcade game.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/engine.test.js"
+  }
+}
