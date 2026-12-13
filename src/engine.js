@@ -111,8 +111,13 @@ export class Game {
     return true;
   }
 
+  /** Returns true only if d is d's own direction key (prototype keys rejected). */
   setDirection(d) {
-    if (DIRS[d]) this.direction = d;
+    if (Object.prototype.hasOwnProperty.call(DIRS, d)) {
+      this.direction = d;
+      return true;
+    }
+    return false;
   }
 
   /**

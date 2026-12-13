@@ -185,3 +185,19 @@ test('nextStage adds clear bonus exactly once', () => {
   const n2 = next.nextStage();
   assert.equal(n2.score, next.score + next.stage * 100, 'second bonus also single-applied');
 });
+
+// setDirection boolean contract: valid directions return true and set the
+// direction; invalid names — including Object.prototype keys like
+// 'toString' — must return false and not change the direction.
+test('setDirection returns true only for own directions, rejects prototype keys', () => {
+  const g = new Game(1);
+  g.setDirection('left');
+  assert.equal(g.direction, 'left');
+  assert.equal(g.setDirection('up'), true, 'valid direction returns true');
+  assert.equal(g.direction, 'up');
+  assert.equal(g.setDirection('toString'), false, 'prototype key rejected');
+  assert.equal(g.direction, 'up', 'direction unchanged after invalid input');
+  assert.equal(g.setDirection('hasOwnProperty'), false, 'another prototype key rejected');
+  assert.equal(g.setDirection('nonsense'), false, 'unknown key rejected');
+  assert.equal(g.direction, 'up', 'direction still unchanged');
+});

@@ -71,13 +71,7 @@ export class Renderer {
     if (!gl) throw new Error('WEBGL_UNAVAILABLE');
     this.gl = gl;
     this.lost = false;
-
-    this.flatProg = program(gl, VS, FS_FLAT);
-    this.cellProg = program(gl, VS, FS_CELL);
-
-    // Unit quad [0,1]^2 reused for every rect with uScale/uOffset.
-    this.quad = this.createQuad();
-    this.glResourcesReady = true;
+    this.initResources(gl);
 
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
@@ -90,13 +84,19 @@ export class Renderer {
       const gl = this.canvas.getContext('webgl') || this.canvas.getContext('experimental-webgl');
       this.gl = gl;
       if (!gl) return;
-      this.flatProg = program(gl, VS, FS_FLAT);
-      this.cellProg = program(gl, VS, FS_CELL);
-      this.quad = this.createQuad();
+      this.initResources(gl);
       this.lost = false;
-      this.glResourcesReady = true;
       if (this.onRestored) this.onRestored();
     });
+  }
+
+  initResources(gl) {
+    this.flatProg = program(gl, VS, FS_FLAT);
+    this.cellProg = program(gl, VS, FS_CELL);
+    // Unit quad [0,1]^2 reused for every rect with uScale/uOffset.
+    this.quad = this.createQuad();
+    this.fan = this.createFan();
+    this.glResourcesReady = true;
   }
 
   createQuad() {
@@ -108,6 +108,44 @@ export class Renderer {
       0, 1, 1, 0, 1, 1,
     ]), gl.STATIC_DRAW);
     return quad;
+  }
+
+  createFan() {
+    // Empty fan buffer filled per-shape by circle()/poly().
+    const fan = this.gl.createBuffer();
+    return fan;
+  }
+
+  /** Draw a filled fan of triangles from pts (polygon vertices). */
+  poly(pts, color) {
+    const gl = this.gl;
+    if (pts.length < 3) return;
+    const verts = [];
+    for (let i = 1; i < pts.length - 1; i++) {
+      verts.push(pts[0][0], pts[0][1], pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+    }
+    gl.useProgram(this.flatProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.fan);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.DYNAMIC_DRAW);
+    const loc = gl.getAttribLocation(this.flatProg, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(gl.getUniformLocation(this.flatProg, 'uRes'), this.canvas.width, this.canvas.height);
+    gl.uniform2f(gl.getUniformLocation(this.flatProg, 'uOffset'), 0, 0);
+    gl.uniform2f(gl.getUniformLocation(this.flatProg, 'uScale'), 1, 1);
+    gl.uniform4f(gl.getUniformLocation(this.flatProg, 'uColor'), color[0], color[1], color[2], color[3] ?? 1);
+    gl.drawArrays(gl.TRIANGLES, 0, verts.length / 2);
+  }
+
+  /** Filled circle as a triangle fan. */
+  circle(cx, cy, r, color) {
+    const pts = [[cx, cy]];
+    const N = 24;
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    this.poly(pts, color);
   }
 
   resize(cssW, cssH, dpr) {
@@ -175,15 +213,18 @@ export class Renderer {
     this.rect(null, ox - 1, oy, 1, boardH + 1, borderC);
     this.rect(null, ox + boardW, oy, 1, boardH + 1, borderC);
 
-    // Enemies (rounded-cell pink blocks) centered on their rounded cell,
-    // matching engine cell coordinates (same convention as the player).
+    // Enemies: pink circles centered on their rounded cell, matching engine
+    // cell coordinates. Distinct shape+color from the square open cells.
     for (const e of game.enemies) {
       const ex = ox + Math.round(e.x) * cell, ey = oy + Math.round(e.y) * cell;
-      this.rect(null, ex + cell * 0.18, ey + cell * 0.18, cell * 0.64, cell * 0.64, [...PALETTE.enemy, 1.0]);
+      this.circle(ex + cell / 2, ey + cell / 2, cell * 0.36, [...PALETTE.enemy, 1.0]);
     }
 
-    // Player (amber cell).
+    // Player: amber diamond — distinct from pink round enemies.
     const pcx = ox + game.player.x * cell, pcy = oy + game.player.y * cell;
-    this.rect(null, pcx + cell * 0.1, pcy + cell * 0.1, cell * 0.8, cell * 0.8, [...PALETTE.player, 1.0]);
+    const r = cell * 0.42, cx = pcx + cell / 2, cy = pcy + cell / 2;
+    this.poly([
+      [cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy],
+    ], [...PALETTE.player, 1.0]);
   }
 }

@@ -3,39 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="data:," />
-<title>VOID PARCEL</title>
+<title>VOID PARCEL — 심해 레이더</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main id="app">
   <section class="board-wrap">
-    <h1 class="title">VOID PARCEL</h1>
+    <header class="masthead">
+      <h1 class="title">VOID PARCEL</h1>
+      <p class="goal">빈 심해를 그려서 <b>75%</b> 이상 점령하세요</p>
+    </header>
     <div class="board-container">
-      <canvas id="board" aria-label="게임 보드"></canvas>
+      <canvas id="board" aria-label="심해 레이더 게임 보드"></canvas>
+      <div class="board-frame" aria-hidden="true"></div>
       <div id="gl-missing" hidden role="alert"></div>
+      <div id="overlay" role="group" aria-label="게임 상태 안내">
+        <div id="overlay-idle" class="pane">
+          <h2 class="pane-title">심해 점령 준비</h2>
+          <p class="pane-text">적을 피해 흔적을 그리고<br>안전 지대로 돌아와 <b>75% 점령</b>하면 스테이지 클리어</p>
+          <button id="start" type="button">▶ START</button>
+          <p class="pane-sub">SPACE / ENTER 로도 시작</p>
+        </div>
+        <div id="overlay-paused" class="pane" hidden>
+          <h2 class="pane-title">일시정지</h2>
+          <p class="pane-text">SPACE 또는 ESC 로 재개</p>
+          <button id="resume" type="button">▶ 재개</button>
+        </div>
+        <div id="overlay-gameover" class="pane" hidden>
+          <h2 class="pane-title">게임 오버</h2>
+          <p class="pane-text">SCORE <b id="final-score">0</b> · HI <b id="final-hi">0</b></p>
+          <button id="restart" type="button">↻ 재시작</button>
+        </div>
+      </div>
     </div>
+    <p class="legend" aria-hidden="false">
+      <span><i class="sw player"></i>플레이어</span>
+      <span><i class="sw enemy"></i>적</span>
+      <span><i class="sw trail"></i>흔적</span>
+      <span><i class="sw open"></i>점령 구역</span>
+      <span><i class="sw safe"></i>안전 지대</span>
+    </p>
   </section>
   <aside id="hud">
-    <div class="stat"><span class="label">진행</span><b id="percent">0%</b><span class="label">/ 75%</span></div>
-    <div id="bar"><div id="bar-fill"></div></div>
-    <div class="stat"><span class="label">스테이지</span><b id="stage">1</b></div>
-    <div class="stat"><span class="label">목숨</span><b id="lives">❤❤❤</b></div>
-    <div class="stat"><span class="label">스코어</span><b id="score">0</b></div>
-    <div class="stat"><span class="label">하이스코어</span><b id="hi">0</b></div>
-    <p id="msg" role="status">시작하려면 START를 누르세요</p>
-    <div class="buttons">
-      <button id="start" type="button">START</button>
-      <button id="pause" type="button" disabled>PAUSE</button>
-      <button id="restart" type="button" disabled>RESTART</button>
+    <div class="stat-row">
+      <div class="stat"><span class="label">스테이지</span><b id="stage">1</b></div>
+      <div class="stat"><span class="label">목숨</span><b id="lives" role="img" aria-label="남은 목숨">❤❤❤</b></div>
+      <div class="stat score"><span class="label">SCORE</span><b id="score">00000</b></div>
     </div>
-    <div id="dpad" aria-label="방향 조작">
+    <div class="progress-block">
+      <div class="progress-labels"><span class="label">점령률</span><span class="stat"><b id="percent">0%</b><span class="label"> / 75%</span></span></div>
+      <div id="bar"><div id="bar-fill"></div></div>
+    </div>
+    <div class="stat hi"><span class="label">하이스코어</span><b id="hi">0</b></div>
+    <p id="msg" role="status">시작 버튼을 누르세요</p>
+    <button id="pause" type="button" hidden>⏸ 일시정지</button>
+    <div class="keys" aria-label="조작 안내">
+      <span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 이동</span>
+      <span><kbd>SPACE</kbd> / <kbd>ESC</kbd> 일시정지</span>
+    </div>
+    <div id="dpad" aria-label="방향 조작 버튼">
       <button class="dp" data-dir="up" type="button" aria-label="위">▲</button>
       <button class="dp" data-dir="left" type="button" aria-label="왼쪽">◀</button>
       <button class="dp" data-dir="down" type="button" aria-label="아래">▼</button>
       <button class="dp" data-dir="right" type="button" aria-label="오른쪽">▶</button>
     </div>
-    <p class="help">이동: 방향키 / WASD — 흔적을 그리고 안전 지대로 돌아와 적 없는 구역을 점령하세요. 일시정지: SPACE</p>
   </aside>
 </main>
 <script type="module" src="src/main.js"></script>
